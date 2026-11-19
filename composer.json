@@ -1,0 +1,17 @@
+{
+  "name": "yourls/qr-styles",
+  "description": "Standalone YOURLS plugin for high-contrast QR code styles.",
+  "license": "MIT",
+  "type": "yourls-plugin",
+  "require": {
+    "php": ">=8.1",
+    "ext-json": "*",
+    "chillerlan/php-qrcode": "^5.0"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.1.0"
+    }
+  }
+}
