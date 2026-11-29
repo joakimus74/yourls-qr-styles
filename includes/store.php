@@ -81,7 +81,7 @@ function qrs_logo_overrides(): array
  */
 function qrs_all_styles(): array
 {
-    $styles = qrs_builtin_styles();
+    $styles = qrs_locked_styles();
     $overrides = qrs_logo_overrides();
     foreach ($styles as $id => $style) {
         if (isset($overrides[$id])) {
@@ -95,6 +95,9 @@ function qrs_all_styles(): array
         );
     }
     foreach (qrs_custom_styles() as $id => $style) {
+        if (isset($styles[$id])) {
+            continue;
+        }
         $styles[$id] = $style;
         $styles[$id]['builtin'] = false;
         $styles[$id]['contrast'] = qrs_style_contrast(

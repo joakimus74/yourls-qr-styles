@@ -7,93 +7,113 @@ if (!defined('YOURLS_ABSPATH') && !defined('QRS_TESTING')) {
     exit;
 }
 
-function qrs_jus_logo_svg(): string
-{
-    return <<<'SVG'
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 72" role="img">
-<title>lJUS, JOAKIMUS</title>
-<g fill="#c6a15b">
-<rect x="14" y="6" width="2" height="10"/>
-<rect x="8" y="10" width="14" height="2"/>
-<rect x="10" y="8" width="2" height="8" transform="rotate(-35 11 12)"/>
-<rect x="18" y="8" width="2" height="8" transform="rotate(35 19 12)"/>
-</g>
-<rect x="12" y="20" width="6" height="28" fill="#0a2342"/>
-<ellipse cx="15" cy="18" rx="4" ry="5" fill="#c6a15b"/>
-<text x="24" y="46" fill="#0a2342" font-family="Georgia, serif" font-size="28">JUS</text>
-<text x="12" y="64" fill="#0a2342" font-family="Georgia, serif" font-size="9" letter-spacing="1.5">JOAKIMUS</text>
-</svg>
-SVG;
-}
-
 /**
+ * Neutral built-in styles. Site-specific marks are added by another plugin
+ * through the qrs_extra_styles filter and are not part of this package.
+ *
  * @return array<string, array<string, mixed>>
  */
 function qrs_builtin_styles(): array
 {
     return [
-        'plain' => [
-            'id' => 'plain',
-            'label' => 'Plain',
-            'description' => 'Black modules on white. This is the unchanged default.',
-            'builtin' => true,
-            'module' => '#000000',
-            'background' => '#ffffff',
-            'eye' => '#000000',
-            'shape' => 'square',
-            'margin' => 4,
-            'logo' => '',
-        ],
-        'jus' => [
-            'id' => 'jus',
-            'label' => 'JUS',
-            'description' => 'Navy modules on white, with a gold accent only in the JOAKIMUS mark.',
-            'builtin' => true,
-            'module' => '#0a2342',
-            'background' => '#ffffff',
-            'eye' => '#0a2342',
-            'shape' => 'square',
-            'margin' => 4,
-            'logo' => qrs_jus_logo_svg(),
-        ],
-        'helsingborg' => qrs_helsingborg_style(
-            'helsingborg',
-            'Helsingborg Marinblå',
-            'Navy #1b365d modules on white, with the city shield in the same navy.',
-            '#1b365d',
-            '#ffffff'
-        ),
-        'helsingborg-vinrod' => qrs_helsingborg_style(
-            'helsingborg-vinrod',
-            'Helsingborg Vinröd',
-            'Wine #76232f modules on white, with the city shield in the same wine.',
-            '#76232f',
-            '#ffffff'
-        ),
-        'helsingborg-ljusbla' => qrs_helsingborg_style(
-            'helsingborg-ljusbla',
-            'Helsingborg Ljusblå',
-            'Navy #1b365d modules on light blue #e1ebf7, with the shield in navy.',
-            '#1b365d',
-            '#e1ebf7'
-        ),
-        'helsingborg-rosa' => qrs_helsingborg_style(
-            'helsingborg-rosa',
-            'Helsingborg Rosa',
-            'Wine #76232f modules on pink #fddde5, with the shield in wine.',
-            '#76232f',
-            '#fddde5'
-        ),
+        'plain' => qrs_color_style('plain', 'Plain', 'Black modules on white. This is the unchanged default.', '#000000', '#ffffff'),
+        'navy' => qrs_color_style('navy', 'Navy', 'Dark navy modules on white.', '#0a2342', '#ffffff'),
+        'wine' => qrs_color_style('wine', 'Wine', 'Wine modules on white.', '#76232f', '#ffffff'),
+        'light-blue' => qrs_color_style('light-blue', 'Light blue', 'Navy modules on a light blue ground.', '#1b365d', '#e1ebf7'),
+        'rose' => qrs_color_style('rose', 'Rose', 'Wine modules on a rose ground.', '#76232f', '#fddde5'),
     ];
+}
+
+/**
+ * Built-in styles plus any pack registered on qrs_extra_styles.
+ * Pack styles are locked the same way as built-ins.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function qrs_locked_styles(): array
+{
+    $styles = qrs_builtin_styles();
+    foreach (qrs_collect_extra_styles() as $id => $style) {
+        if (!isset($styles[$id])) {
+            $styles[$id] = $style;
+        }
+    }
+
+    return $styles;
+}
+
+/**
+ * @return array<string, array<string, mixed>>
+ */
+function qrs_collect_extra_styles(): array
+{
+    if (!function_exists('yourls_apply_filter')) {
+        return [];
+    }
+    $extra = yourls_apply_filter('qrs_extra_styles', []);
+    if (!is_array($extra)) {
+        return [];
+    }
+    $clean = [];
+    foreach ($extra as $id => $style) {
+        if (!is_string($id) || !is_array($style)) {
+            continue;
+        }
+        $id = strtolower($id);
+        if (!preg_match('/^[a-z0-9][a-z0-9-]{0,40}$/', $id) || isset(qrs_builtin_styles()[$id])) {
+            continue;
+        }
+        $module = qrs_normalize_hex((string) ($style['module'] ?? ''));
+        $background = qrs_normalize_hex((string) ($style['background'] ?? ''));
+        $eyeInput = trim((string) ($style['eye'] ?? ''));
+        $eye = $eyeInput === '' ? $module : qrs_normalize_hex($eyeInput);
+        if ($module === null || $background === null || $eye === null) {
+            continue;
+        }
+        $logoColor = isset($style['logo_color']) ? qrs_normalize_hex((string) $style['logo_color']) : null;
+        $contrast = qrs_style_contrast($module, $background, $eye, $logoColor);
+        if (!$contrast['pass']) {
+            continue;
+        }
+        $logo = (string) ($style['logo'] ?? '');
+        if ($logo !== '') {
+            $logo = qrs_sanitize_svg($logo);
+        }
+        $shape = (string) ($style['shape'] ?? 'square');
+        if (!in_array($shape, ['square', 'rounded', 'dot'], true)) {
+            $shape = 'square';
+        }
+        $margin = (int) ($style['margin'] ?? 4);
+        if ($margin < 2 || $margin > 8) {
+            $margin = 4;
+        }
+        $clean[$id] = [
+            'id' => $id,
+            'label' => trim((string) ($style['label'] ?? $id)) ?: $id,
+            'description' => trim((string) ($style['description'] ?? '')),
+            'builtin' => true,
+            'pack' => true,
+            'module' => $module,
+            'background' => $background,
+            'eye' => $eye,
+            'logo_color' => $logoColor,
+            'shape' => $shape,
+            'margin' => $margin,
+            'logo' => $logo,
+            'logo_mask' => is_string($style['logo_mask'] ?? null) ? (string) $style['logo_mask'] : '',
+            'logo_w' => (int) ($style['logo_w'] ?? 9),
+            'logo_h' => (int) ($style['logo_h'] ?? 9),
+        ];
+    }
+
+    return $clean;
 }
 
 /**
  * @return array<string, mixed>
  */
-function qrs_helsingborg_style(string $id, string $label, string $description, string $module, string $background): array
+function qrs_color_style(string $id, string $label, string $description, string $module, string $background): array
 {
-    $mask = qrs_helsingborg_marks_dir() . '/shield-mask.png';
-
     return [
         'id' => $id,
         'label' => $label,
@@ -102,36 +122,10 @@ function qrs_helsingborg_style(string $id, string $label, string $description, s
         'module' => $module,
         'background' => $background,
         'eye' => $module,
-        'logo_color' => $module,
         'shape' => 'square',
         'margin' => 4,
-        'logo' => qrs_helsingborg_logo($module),
-        'logo_mask' => is_file($mask) ? $mask : '',
-        'logo_w' => 9,
-        'logo_h' => 13,
+        'logo' => '',
     ];
-}
-
-function qrs_helsingborg_marks_dir(): string
-{
-    $root = defined('QRS_PLUGIN_DIR') ? QRS_PLUGIN_DIR : dirname(__DIR__);
-
-    return $root . '/optional/helsingborg-marks';
-}
-
-function qrs_helsingborg_logo(string $hex): string
-{
-    $file = qrs_helsingborg_marks_dir() . '/shield.svg';
-    if (!is_file($file)) {
-        return '';
-    }
-    $svg = file_get_contents($file);
-    $color = qrs_normalize_hex($hex);
-    if (!is_string($svg) || $color === null) {
-        return '';
-    }
-
-    return str_replace('#000000', $color, $svg);
 }
 
 /**
@@ -145,7 +139,7 @@ function qrs_validate_style(array $input, bool $allowBuiltinId = false): array
     if (!preg_match('/^[a-z0-9][a-z0-9-]{0,40}$/', $id)) {
         $errors[] = ['field' => 'qrs-name', 'message' => 'Use a short name of letters, numbers, and hyphens.'];
     }
-    if (!$allowBuiltinId && isset(qrs_builtin_styles()[$id])) {
+    if (!$allowBuiltinId && isset(qrs_locked_styles()[$id])) {
         $errors[] = ['field' => 'qrs-name', 'message' => 'That name is reserved for a built-in style.'];
     }
     $module = qrs_normalize_hex((string) ($input['module'] ?? ''));

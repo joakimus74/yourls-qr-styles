@@ -63,7 +63,7 @@ function qrs_api_delete($return)
         return $return;
     }
     $id = qrs_request_id('name');
-    if (isset(qrs_builtin_styles()[$id])) {
+    if (isset(qrs_locked_styles()[$id])) {
         return qrs_api_error(403, 'Built-in styles cannot be deleted.');
     }
     $styles = qrs_custom_styles();
@@ -222,7 +222,7 @@ function qrs_action_params(string $name): array
 function qrs_api_write(bool $update): array
 {
     $id = qrs_request_id('name');
-    if ($update && isset(qrs_builtin_styles()[$id])) {
+    if ($update && isset(qrs_locked_styles()[$id])) {
         return qrs_api_logo_only($id);
     }
     $existing = qrs_custom_styles()[$id] ?? [];
@@ -269,7 +269,7 @@ function qrs_api_logo_only(string $id): array
     if ($safe === '') {
         return qrs_api_error(400, 'The logo SVG was empty or not safe to keep.');
     }
-    $builtin = qrs_builtin_styles()[$id] ?? null;
+    $builtin = qrs_locked_styles()[$id] ?? null;
     if (is_array($builtin)) {
         $paintError = qrs_logo_paint_failure($safe, (string) $builtin['background']);
         if ($paintError !== null) {

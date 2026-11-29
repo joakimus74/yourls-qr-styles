@@ -90,7 +90,7 @@ function qrs_strings(): array
             'back' => 'Back to plugins',
             'eye_hint' => 'Leave empty to use the module colour. Finder eyes stay square so scanners can find them.',
             'shape_hint' => 'Dots and rounded corners apply to data modules. Finder eyes stay square.',
-            'helsingborg_note' => 'Helsingborg styles use the city shield when optional/helsingborg-marks is installed. The coat of arms is protected. It was supplied for this installation by someone with the right to use it. Anyone else needs their own right. Delete that folder if you do not have it. Modules stay dark on a light ground, and every pair is at least 7:1.',
+            'contrast_note' => 'Built-in colours are dark on a light ground. Modules, eyes, and a centre logo must each be at least 7:1 against the background.',
             'on_this_page' => 'On this page',
         ],
         'sv' => [
@@ -142,7 +142,7 @@ function qrs_strings(): array
             'back' => 'Tillbaka till tillägg',
             'eye_hint' => 'Lämna tomt för att använda modulens färg. Sökarögonen förblir fyrkantiga så att läsare hittar dem.',
             'shape_hint' => 'Prickar och rundade hörn gäller datamoduler. Sökarögonen förblir fyrkantiga.',
-            'helsingborg_note' => 'Helsingborgsstilarna använder stadsvapnet när optional/helsingborg-marks finns. Vapnet är skyddat. Det lämnades för den här installationen av någon som har rätt att använda det. Andra behöver egen rätt. Ta bort mappen om du saknar den rätten. Modulerna är mörka på ljus botten, och varje färgpar är minst 7:1.',
+            'contrast_note' => 'De inbyggda färgerna är mörka på ljus botten. Moduler, ögon och en logotyp i mitten måste var för sig ha minst 7:1 mot bakgrunden.',
             'on_this_page' => 'På den här sidan',
         ],
     ];

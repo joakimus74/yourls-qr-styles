@@ -59,7 +59,7 @@ function qrs_admin_handle(array $post): array
     }
     if ($form === 'delete') {
         $id = strtolower(trim((string) ($post['name'] ?? '')));
-        if (isset(qrs_builtin_styles()[$id])) {
+        if (isset(qrs_locked_styles()[$id])) {
             return ['errors' => [['field' => 'qrs-styles', 'message' => 'Built-in styles cannot be deleted.']], 'status' => '', 'preview' => '', 'values' => []];
         }
         $styles = qrs_custom_styles();
@@ -95,14 +95,14 @@ function qrs_admin_handle(array $post): array
     }
     if ($form === 'logo') {
         $id = strtolower(trim((string) ($post['name'] ?? '')));
-        if (!isset(qrs_builtin_styles()[$id])) {
+        if (!isset(qrs_locked_styles()[$id])) {
             return ['errors' => [['field' => 'qrs-logo', 'message' => 'Choose a built-in style.']], 'status' => '', 'preview' => '', 'values' => []];
         }
         $safe = qrs_sanitize_svg($logo);
         if ($safe === '') {
             return ['errors' => [['field' => 'qrs-logo', 'message' => 'The logo SVG was empty or not safe to keep.']], 'status' => '', 'preview' => '', 'values' => []];
         }
-        $builtin = qrs_builtin_styles()[$id];
+        $builtin = qrs_locked_styles()[$id];
         $paintError = qrs_logo_paint_failure($safe, (string) $builtin['background']);
         if ($paintError !== null) {
             return ['errors' => [['field' => 'qrs-logo', 'message' => $paintError]], 'status' => '', 'preview' => '', 'values' => []];
@@ -225,7 +225,7 @@ function qrs_render_admin(array $model): string
         . '<nav aria-label="' . $h(qrs_t('on_this_page')) . '"><ul><li><a href="#qrs-styles">' . $h(qrs_t('styles')) . '</a></li><li><a href="#qrs-editor">' . $h(qrs_t('new')) . '</a></li><li><a href="#qrs-links">' . $h(qrs_t('links')) . '</a></li></ul></nav>'
         . $alert . $statusHtml
         . '<section aria-labelledby="qrs-styles"><h3 id="qrs-styles">' . $h(qrs_t('styles')) . '</h3>'
-        . '<p>' . $h(qrs_t('helsingborg_note')) . '</p>'
+        . '<p>' . $h(qrs_t('contrast_note')) . '</p>'
         . '<div class="qrs-scroll" tabindex="0" role="region" aria-label="' . $h(qrs_t('styles')) . '"><table><caption>' . $h(qrs_t('styles')) . '</caption><thead><tr>'
         . '<th scope="col">' . $h(qrs_t('label')) . '</th><th scope="col">' . $h(qrs_t('name')) . '</th><th scope="col">' . $h(qrs_t('modules')) . '</th><th scope="col">' . $h(qrs_t('contrast')) . '</th><th scope="col">' . $h(qrs_t('builtin')) . '</th><th scope="col">' . $h(qrs_t('edit')) . '</th>'
         . '</tr></thead><tbody>' . $rows . '</tbody></table></div></section>'
@@ -308,7 +308,7 @@ function qrs_builtin_options(): string
 {
     $h = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $options = '';
-    foreach (qrs_builtin_styles() as $style) {
+    foreach (qrs_locked_styles() as $style) {
         $options .= '<option value="' . $h((string) $style['id']) . '">' . $h((string) $style['label']) . '</option>';
     }
 

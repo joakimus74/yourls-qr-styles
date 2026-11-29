@@ -2,8 +2,8 @@
 /*
 Plugin Name: QR Styles
 Plugin URI: https://yourls.org/
-Description: High-contrast QR styles for YOURLS. Works on its own and with AI Connector. Plain, JUS, and Helsingborg are built in. Styles below 7:1 contrast are refused. The Helsingborg shield is an optional pack.
-Version: 1.1.0
+Description: High-contrast QR styles for YOURLS. Works on its own and with AI Connector. Plain and a few generic colour presets are built in. Styles below 7:1 contrast are refused.
+Version: 1.2.0
 Author: YOURLS AI Connector contributors
 Author URI: https://yourls.org/
 License: MIT
@@ -14,7 +14,7 @@ if (!defined('YOURLS_ABSPATH')) {
     exit;
 }
 
-define('QRS_VERSION', '1.1.0');
+define('QRS_VERSION', '1.2.0');
 define('QRS_PLUGIN_DIR', __DIR__);
 
 require_once __DIR__ . '/includes/contrast.php';
