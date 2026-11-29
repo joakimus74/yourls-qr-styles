@@ -102,6 +102,11 @@ function qrs_admin_handle(array $post): array
         if ($safe === '') {
             return ['errors' => [['field' => 'qrs-logo', 'message' => 'The logo SVG was empty or not safe to keep.']], 'status' => '', 'preview' => '', 'values' => []];
         }
+        $builtin = qrs_builtin_styles()[$id];
+        $paintError = qrs_logo_paint_failure($safe, (string) $builtin['background']);
+        if ($paintError !== null) {
+            return ['errors' => [['field' => 'qrs-logo', 'message' => $paintError]], 'status' => '', 'preview' => '', 'values' => []];
+        }
         $logos = qrs_logo_overrides();
         $logos[$id] = $safe;
         qrs_set_option('qrs_logos', $logos);
@@ -190,6 +195,7 @@ function qrs_render_admin(array $model): string
         $rows .= '<tr><th scope="row">' . $h((string) $style['label']) . '</th><td><code>' . $h($id) . '</code></td><td>'
             . $h((string) $style['module']) . ' / ' . $h((string) $style['background']) . '</td><td>'
             . $h((string) $contrast['module']) . ':1, ' . $h(qrs_t('eyes')) . ' ' . $h((string) $contrast['eye']) . ':1'
+            . (isset($contrast['logo']) ? ', ' . $h(qrs_t('logo_contrast')) . ' ' . $h((string) $contrast['logo']) . ':1' : '')
             . (!empty($contrast['pass']) ? '' : ' — ' . $h(qrs_t('refused'))) . '</td><td>'
             . $h(!empty($style['builtin']) ? qrs_t('builtin') : qrs_t('custom'))
             . ($id === ($model['default'] ?? '') ? '. ' . $h(qrs_t('default')) : '')
@@ -245,8 +251,7 @@ function qrs_render_admin(array $model): string
         . $previewHtml . '</section>'
         . '<section aria-labelledby="qrs-builtin-logo"><h3 id="qrs-builtin-logo">' . $h(qrs_t('logo')) . '</h3>'
         . qrs_form_open($action, $nonce, 'logo')
-        . '<p><label for="qrs-logo-style">' . $h(qrs_t('styles')) . '</label></p><select id="qrs-logo-style" name="name">'
-        . '<option value="jus">JUS</option><option value="helsingborg">Helsingborg</option><option value="plain">Plain</option></select>'
+        . '<p><label for="qrs-logo-style">' . $h(qrs_t('styles')) . '</label></p><select id="qrs-logo-style" name="name">' . qrs_builtin_options() . '</select>'
         . '<p><label for="qrs-builtin-svg">' . $h(qrs_t('logo')) . '</label></p><textarea id="qrs-builtin-svg" name="qrs_logo" rows="4"></textarea>'
         . '<button type="submit">' . $h(qrs_t('save')) . '</button></form></section>'
         . '<section aria-labelledby="qrs-links"><h3 id="qrs-links">' . $h(qrs_t('links')) . '</h3>'
@@ -297,6 +302,17 @@ function qrs_radio(string $id, string $name, string $value, string $label, bool 
 
     return '<label class="qrs-choice" for="' . $h($id) . '"><input id="' . $h($id) . '" name="' . $h($name) . '" type="radio" value="' . $h($value) . '"'
         . ($checked ? ' checked' : '') . '><span>' . $h($label) . '</span></label>';
+}
+
+function qrs_builtin_options(): string
+{
+    $h = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $options = '';
+    foreach (qrs_builtin_styles() as $style) {
+        $options .= '<option value="' . $h((string) $style['id']) . '">' . $h((string) $style['label']) . '</option>';
+    }
+
+    return $options;
 }
 
 function qrs_download_href(string $action, string $nonce, string $format, string $style): string

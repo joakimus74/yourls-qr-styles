@@ -87,7 +87,12 @@ function qrs_all_styles(): array
         if (isset($overrides[$id])) {
             $styles[$id]['logo'] = $overrides[$id];
         }
-        $styles[$id]['contrast'] = qrs_style_contrast((string) $style['module'], (string) $style['background'], (string) $style['eye']);
+        $styles[$id]['contrast'] = qrs_style_contrast(
+            (string) $style['module'],
+            (string) $style['background'],
+            (string) $style['eye'],
+            isset($style['logo_color']) ? (string) $style['logo_color'] : null
+        );
     }
     foreach (qrs_custom_styles() as $id => $style) {
         $styles[$id] = $style;

@@ -114,7 +114,7 @@ function qrs_svg_attribute_is_safe(string $name, string $value): bool
         return is_numeric($value) && (float) $value >= 0 && (float) $value <= 1;
     }
     if ($name === 'transform') {
-        return preg_match('/^(translate|scale|rotate)\([0-9eE.+\-\s,]+\)$/', $value) === 1;
+        return preg_match('/^(?:(?:translate|scale|rotate)\([0-9eE.+\-\s,]+\)\s*)+$/', $value) === 1;
     }
     if ($name === 'font-family') {
         return preg_match('/^[A-Za-z0-9 ,"-]{1,80}$/', $value) === 1;

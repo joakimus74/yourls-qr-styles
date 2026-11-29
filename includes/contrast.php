@@ -59,16 +59,23 @@ function qrs_normalize_hex(string $value): ?string
 }
 
 /**
- * @return array{module: float, eye: float, pass: bool}
+ * @return array{module: float, eye: float, pass: bool, logo?: float}
  */
-function qrs_style_contrast(string $module, string $background, string $eye): array
+function qrs_style_contrast(string $module, string $background, string $eye, ?string $logo = null): array
 {
     $moduleRatio = qrs_contrast_ratio($module, $background);
     $eyeRatio = qrs_contrast_ratio($eye, $background);
-
-    return [
+    $pass = $moduleRatio + 0.001 >= 7 && $eyeRatio + 0.001 >= 7;
+    $result = [
         'module' => round($moduleRatio, 2),
         'eye' => round($eyeRatio, 2),
-        'pass' => $moduleRatio + 0.001 >= 7 && $eyeRatio + 0.001 >= 7,
     ];
+    if ($logo !== null && $logo !== '') {
+        $logoRatio = qrs_contrast_ratio($logo, $background);
+        $result['logo'] = round($logoRatio, 2);
+        $pass = $pass && $logoRatio + 0.001 >= 7;
+    }
+    $result['pass'] = $pass;
+
+    return $result;
 }

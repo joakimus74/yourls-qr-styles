@@ -170,7 +170,7 @@ function qrs_filter_actions($actions)
     $catalog = [
         'list-qr-styles' => ['List QR styles', 'List built-in and custom QR styles, including contrast.', false, false, true],
         'get-qr-style' => ['Get QR style', 'Read one QR style.', false, false, true],
-        'create-qr-style' => ['Create QR style', 'Create a custom style. Refused when module or eye contrast is below 7:1.', true, false, false],
+        'create-qr-style' => ['Create QR style', 'Create a custom style. Refused when module, eye, or logo contrast is below 7:1.', true, false, false],
         'update-qr-style' => ['Update QR style', 'Replace a custom style. Built-in colours stay fixed. Contrast below 7:1 is refused.', true, true, true],
         'delete-qr-style' => ['Delete QR style', 'Delete a custom style. Built-in styles cannot be deleted.', true, true, true],
         'set-default-qr-style' => ['Set default QR style', 'Choose the style used when a link has no style of its own.', true, false, true],
@@ -269,6 +269,13 @@ function qrs_api_logo_only(string $id): array
     if ($safe === '') {
         return qrs_api_error(400, 'The logo SVG was empty or not safe to keep.');
     }
+    $builtin = qrs_builtin_styles()[$id] ?? null;
+    if (is_array($builtin)) {
+        $paintError = qrs_logo_paint_failure($safe, (string) $builtin['background']);
+        if ($paintError !== null) {
+            return qrs_api_error(400, $paintError);
+        }
+    }
     $logos = qrs_logo_overrides();
     $logos[$id] = $safe;
     qrs_set_option('qrs_logos', $logos);
@@ -285,7 +292,8 @@ function qrs_public_style(array $style): array
     $contrast = $style['contrast'] ?? qrs_style_contrast(
         (string) ($style['module'] ?? '#000000'),
         (string) ($style['background'] ?? '#ffffff'),
-        (string) ($style['eye'] ?? '#000000')
+        (string) ($style['eye'] ?? '#000000'),
+        isset($style['logo_color']) ? (string) $style['logo_color'] : null
     );
 
     return [

@@ -56,19 +56,82 @@ function qrs_builtin_styles(): array
             'margin' => 4,
             'logo' => qrs_jus_logo_svg(),
         ],
-        'helsingborg' => [
-            'id' => 'helsingborg',
-            'label' => 'Helsingborg',
-            'description' => 'Helsingborg navy #1b365d on white. Upload the city logo if you are allowed to use it.',
-            'builtin' => true,
-            'module' => '#1b365d',
-            'background' => '#ffffff',
-            'eye' => '#1b365d',
-            'shape' => 'square',
-            'margin' => 4,
-            'logo' => '',
-        ],
+        'helsingborg' => qrs_helsingborg_style(
+            'helsingborg',
+            'Helsingborg Marinblå',
+            'Navy #1b365d modules on white, with the city shield in the same navy.',
+            '#1b365d',
+            '#ffffff'
+        ),
+        'helsingborg-vinrod' => qrs_helsingborg_style(
+            'helsingborg-vinrod',
+            'Helsingborg Vinröd',
+            'Wine #76232f modules on white, with the city shield in the same wine.',
+            '#76232f',
+            '#ffffff'
+        ),
+        'helsingborg-ljusbla' => qrs_helsingborg_style(
+            'helsingborg-ljusbla',
+            'Helsingborg Ljusblå',
+            'Navy #1b365d modules on light blue #e1ebf7, with the shield in navy.',
+            '#1b365d',
+            '#e1ebf7'
+        ),
+        'helsingborg-rosa' => qrs_helsingborg_style(
+            'helsingborg-rosa',
+            'Helsingborg Rosa',
+            'Wine #76232f modules on pink #fddde5, with the shield in wine.',
+            '#76232f',
+            '#fddde5'
+        ),
     ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function qrs_helsingborg_style(string $id, string $label, string $description, string $module, string $background): array
+{
+    $mask = qrs_helsingborg_marks_dir() . '/shield-mask.png';
+
+    return [
+        'id' => $id,
+        'label' => $label,
+        'description' => $description,
+        'builtin' => true,
+        'module' => $module,
+        'background' => $background,
+        'eye' => $module,
+        'logo_color' => $module,
+        'shape' => 'square',
+        'margin' => 4,
+        'logo' => qrs_helsingborg_logo($module),
+        'logo_mask' => is_file($mask) ? $mask : '',
+        'logo_w' => 9,
+        'logo_h' => 13,
+    ];
+}
+
+function qrs_helsingborg_marks_dir(): string
+{
+    $root = defined('QRS_PLUGIN_DIR') ? QRS_PLUGIN_DIR : dirname(__DIR__);
+
+    return $root . '/optional/helsingborg-marks';
+}
+
+function qrs_helsingborg_logo(string $hex): string
+{
+    $file = qrs_helsingborg_marks_dir() . '/shield.svg';
+    if (!is_file($file)) {
+        return '';
+    }
+    $svg = file_get_contents($file);
+    $color = qrs_normalize_hex($hex);
+    if (!is_string($svg) || $color === null) {
+        return '';
+    }
+
+    return str_replace('#000000', $color, $svg);
 }
 
 /**
@@ -137,6 +200,15 @@ function qrs_validate_style(array $input, bool $allowBuiltinId = false): array
         $logo = qrs_sanitize_svg($logo);
         if ($logo === '') {
             $errors[] = ['field' => 'qrs-logo', 'message' => 'The logo SVG was empty or not safe to keep.'];
+        } elseif ($background !== null) {
+            $paintError = qrs_logo_paint_failure($logo, $background);
+            if ($paintError !== null) {
+                $contrast['pass'] = false;
+                $errors[] = ['field' => 'qrs-logo', 'message' => $paintError];
+            }
+            foreach (qrs_svg_paints($logo) as $paint) {
+                $contrast['logo'] = round(qrs_contrast_ratio($paint, $background), 2);
+            }
         }
     }
 
@@ -157,4 +229,47 @@ function qrs_validate_style(array $input, bool $allowBuiltinId = false): array
         ],
         'contrast' => $contrast,
     ];
+}
+
+/**
+ * @return list<string>
+ */
+function qrs_logo_paint_failure(string $svg, string $background): ?string
+{
+    foreach (qrs_svg_paints($svg) as $paint) {
+        $ratio = qrs_contrast_ratio($paint, $background);
+        if ($ratio + 0.001 < 7) {
+            return sprintf('Logo colour %s is %.2f:1 against the background. Every logo colour must be at least 7:1.', $paint, $ratio);
+        }
+    }
+
+    return null;
+}
+
+/**
+ * @return list<string>
+ */
+function qrs_svg_paints(string $svg): array
+{
+    $paints = [];
+    if (preg_match_all('/(?:fill|stroke)\s*=\s*"([^"]+)"/i', $svg, $matches)) {
+        foreach ($matches[1] as $paint) {
+            $paint = strtolower(trim($paint));
+            if ($paint === 'none' || $paint === 'transparent') {
+                continue;
+            }
+            $hex = qrs_normalize_hex($paint);
+            if ($hex === null && $paint === 'black') {
+                $hex = '#000000';
+            }
+            if ($hex === null && $paint === 'white') {
+                $hex = '#ffffff';
+            }
+            if ($hex !== null) {
+                $paints[$hex] = $hex;
+            }
+        }
+    }
+
+    return array_values($paints);
 }
