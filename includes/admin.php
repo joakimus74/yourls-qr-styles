@@ -325,7 +325,7 @@ function qrs_download_href(string $action, string $nonce, string $format, string
 }
 
 /**
- * @return array{body?: string, mime?: string, error?: string}
+ * @return array{body: string, mime: string, filename: string}|array{error: string}
  */
 function qrs_render_named(string $id, string $payload, string $format, int $scale, string $filename): array
 {

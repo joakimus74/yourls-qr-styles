@@ -225,9 +225,6 @@ function qrs_validate_style(array $input, bool $allowBuiltinId = false): array
     ];
 }
 
-/**
- * @return list<string>
- */
 function qrs_logo_paint_failure(string $svg, string $background): ?string
 {
     foreach (qrs_svg_paints($svg) as $paint) {
