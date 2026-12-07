@@ -1,6 +1,6 @@
 # QR Styles for YOURLS
 
-A standalone plugin that draws QR codes in named visual styles. It works in the YOURLS admin by itself. If [AI Connector](../ai-connector) is also active, the same styles are available to an assistant through the connector’s `style` argument and through MCP tools.
+A standalone plugin that draws QR codes in named visual styles. It works in the YOURLS admin by itself. If [AI Connector](https://github.com/joakimus74/yourls-ai-connector) is also active, the same styles are available to an assistant through the connector’s `style` argument and through MCP tools.
 
 Styling is opt-in. The built-in **Plain** style is black on white, and it is the default, so existing codes do not change until you choose a style or change the default.
 
@@ -8,7 +8,7 @@ License: MIT.
 
 ## Install
 
-Copy `plugin/qr-styles` to `user/plugins/qr-styles` and activate **QR Styles**. `vendor/` is included, so the server does not need Composer. Open **QR styles** in the admin menu.
+Clone this repository into `user/plugins/yourls-qr-styles` and activate **QR Styles**. `vendor/` is included, so the server does not need Composer. Open **QR styles** in the admin menu.
 
 The page is in English by default. Use the language control to switch to Swedish. The choice is saved for the admin.
 
@@ -30,11 +30,11 @@ A centre logo is optional. The plugin strips scripts and external references fro
 
 Samples from the test suite:
 
-![Plain](../../docs/samples/plain.png)
-![Navy](../../docs/samples/navy.png)
-![Wine](../../docs/samples/wine.png)
-![Light blue](../../docs/samples/light-blue.png)
-![Rose](../../docs/samples/rose.png)
+![Plain](docs/samples/plain.png)
+![Navy](docs/samples/navy.png)
+![Wine](docs/samples/wine.png)
+![Light blue](docs/samples/light-blue.png)
+![Rose](docs/samples/rose.png)
 
 ## Built-in styles
 
@@ -59,7 +59,32 @@ When both plugins are active, `create_qr_code` accepts `style` (`plain`, `navy`,
 - Built-in colours cannot be edited. You can replace a built-in logo. Custom styles can be edited and deleted.
 - The admin page is keyboard operable, labelled, and set for 7:1 text contrast. It does not depend on JavaScript except to move focus to the error summary.
 
-Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them. See [Upgrade and uninstall](../../README.md#upgrade-and-uninstall).
+Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them. 
+
+
+## Upgrade and uninstall
+
+Replace this directory, or pull the latest commit, to upgrade. When this plugin needs a library, `vendor/` is already included. Settings stay in the YOURLS database. Deactivating or deleting the plugin does not delete those settings. If password sign-in was turned off, put `define('YOURLS_PASSKEY_PASSWORD_LOGIN', true);` in `user/config.php` before removing [Passkeys](https://github.com/joakimus74/yourls-passkeys), or deactivate that plugin and the password form returns.
+
+## Security
+
+Uploaded SVG logos are reduced to drawing elements. Scripts, event handlers, and remote references are removed. A style is refused when any module, eye, or logo colour is below 7:1 against its background. The plugin does not request a logo from the network.
+
+Report a vulnerability privately to the maintainer of the install. Do not open a public issue that includes a working exploit, a live token, or a recovery code. See [SECURITY.md](SECURITY.md).
+
+## Accessibility
+
+Pages this plugin renders aim at WCAG 2.2 AAA for contrast, target size, and keyboard use, and at least AA elsewhere. Text, buttons, and links it colours are at least 7:1. Focus is a 3px outline. Action controls are at least 44px on the short side. Errors are exposed as alerts. This is not a certificate for unmodified YOURLS admin screens.
+
+## Other plugins
+
+- [AI Connector](https://github.com/joakimus74/yourls-ai-connector)
+- [Affiliate Switch](https://github.com/joakimus74/yourls-affiliate-switch)
+- [Front Page & Themes](https://github.com/joakimus74/yourls-front-themes)
+- [Passkeys](https://github.com/joakimus74/yourls-passkeys)
+- [External sign-in](https://github.com/joakimus74/yourls-oidc-login)
+- [Link check](https://github.com/joakimus74/yourls-link-checker)
+- [Hide Version](https://github.com/joakimus74/yourls-hide-version)
 
 ## Svenska
 
