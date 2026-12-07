@@ -59,6 +59,8 @@ When both plugins are active, `create_qr_code` accepts `style` (`plain`, `navy`,
 - Built-in colours cannot be edited. You can replace a built-in logo. Custom styles can be edited and deleted.
 - The admin page is keyboard operable, labelled, and set for 7:1 text contrast. It does not depend on JavaScript except to move focus to the error summary.
 
+Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them. See [Upgrade and uninstall](../../README.md#upgrade-and-uninstall).
+
 ## Svenska
 
 QR Styles är ett fristående YOURLS-tillägg för QR-koder med namngivna utseenden. Det fungerar i admin utan AI Connector. Om AI Connector också är aktivt kan en assistent använda samma stilar.
