@@ -1,5 +1,7 @@
 # QR Styles for YOURLS
 
+[![Listed in Awesome YOURLS!](https://img.shields.io/badge/Awesome-YOURLS-C5A3BE)](https://github.com/YOURLS/awesome-yourls/)
+
 A standalone plugin that draws QR codes in named visual styles. It works in the YOURLS admin by itself. If [AI Connector](https://github.com/joakimus74/yourls-ai-connector) is also active, the same styles are available to an assistant through the connector’s `style` argument and through MCP tools.
 
 Styling is opt-in. The built-in **Plain** style is black on white, and it is the default, so existing codes do not change until you choose a style or change the default.
