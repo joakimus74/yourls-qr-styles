@@ -2,6 +2,8 @@
 
 [![Listed in Awesome YOURLS!](https://img.shields.io/badge/Awesome-YOURLS-C5A3BE)](https://github.com/YOURLS/awesome-yourls/)
 
+🇸🇪 [Svensk version längre ner](#svenska)
+
 A standalone plugin that draws QR codes in named visual styles. It works in the YOURLS admin by itself. If [AI Connector](https://github.com/joakimus74/yourls-ai-connector) is also active, the same styles are available to an assistant through the connector’s `style` argument and through MCP tools.
 
 Styling is opt-in. The built-in **Plain** style is black on white, and it is the default, so existing codes do not change until you choose a style or change the default.
@@ -48,7 +50,7 @@ Samples from the test suite:
 | `light-blue` | Light blue | `#1b365d` | `#e1ebf7` | 10.06:1 |
 | `rose` | Rose | `#76232f` | `#fddde5` | 8.12:1 |
 
-None of these include a logo. Upload one if you want a centre mark, and it has to pass the same 7:1 check.
+The other built-in styles are colour only, without a logo. None of these include a logo. Upload one if you want a centre mark, and it has to pass the same 7:1 check.
 
 ## With AI Connector
 
@@ -61,8 +63,7 @@ When both plugins are active, `create_qr_code` accepts `style` (`plain`, `navy`,
 - Built-in colours cannot be edited. You can replace a built-in logo. Custom styles can be edited and deleted.
 - The admin page is keyboard operable, labelled, and set for 7:1 text contrast. It does not depend on JavaScript except to move focus to the error summary.
 
-Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them. 
-
+Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them.
 
 ## Upgrade and uninstall
 
@@ -88,23 +89,105 @@ Pages this plugin renders aim at WCAG 2.2 AAA for contrast, target size, and key
 - [Link check](https://github.com/joakimus74/yourls-link-checker)
 - [Hide Version](https://github.com/joakimus74/yourls-hide-version)
 
-## Svenska
-
-QR Styles är ett fristående YOURLS-tillägg för QR-koder med namngivna utseenden. Det fungerar i admin utan AI Connector. Om AI Connector också är aktivt kan en assistent använda samma stilar.
-
-**Enkel** (`plain`) är svart på vitt och är standard. Inget ändras förrän du väljer en stil eller byter standard.
-
-Övriga inbyggda stilar är bara färg, utan logotyp:
-
-- Marin (`navy`): `#0a2342` på `#ffffff` (15.77:1)
-- Vinröd (`wine`): `#76232f` på `#ffffff` (10.24:1)
-- Ljusblå (`light-blue`): `#1b365d` på `#e1ebf7` (10.06:1)
-- Rosé (`rose`): `#76232f` på `#fddde5` (8.12:1)
-
-Modulfärg, ögonfärg och varje färg i en logotyp måste ha minst 7:1 mot bakgrunden. Det gäller både i admin och i API:t. En logotyp använder felkorrigering H. Tillägget hämtar inget från nätet när koden ritas. Ett annat tillägg kan lägga till stilar via filtret `qrs_extra_styles`.
-
 ## How AI was used
 
 This plugin was built with heavy AI assistance, using Cursor cloud agents between November and December 2026. The exact model version for each change was not recorded. I (Joakim Uppsäll-Sjögren) decided what it should do, wrote the requirements, including the accessibility goals, and tested it on my own live YOURLS install. Most of the code, tests and documentation were written by the AI agents, which is why the commits are by `Cursor Agent`. Every change was checked against the automated tests before it was published.
 
 If you find a bug or a security issue, please open an issue.
+
+---
+<a id="svenska"></a>
+## Svenska
+
+QR Styles är ett fristående tillägg. Det ritar QR-koder i namngivna stilar. Det fungerar i YOURLS-admin för sig själv. Om [AI Connector](https://github.com/joakimus74/yourls-ai-connector) också är aktivt kan en assistent använda samma stilar. Det går via argumentet `style` och via MCP-verktyg.
+
+Stilar är valfria. Den inbyggda stilen **Enkel** är svart på vitt, och den är standard. Befintliga koder ändras inte förrän du väljer en stil eller byter standard.
+
+Licens: MIT.
+
+### Installation
+
+Klona det här förrådet till `user/plugins/yourls-qr-styles` och aktivera **QR Styles**. `vendor/` ingår, så servern behöver inte Composer. Öppna **QR styles** i adminmenyn.
+
+Sidan är på engelska som standard. Använd språkvalet för att byta till svenska. Valet sparas för administratören.
+
+Du kan:
+
+- lista de inbyggda stilarna och deras kontrast
+- skapa, förhandsvisa och ta bort egna stilar
+- sätta standardstil
+- ge en stil till ett kort nyckelord och hämta SVG, eller PNG när PHP GD är installerat
+- byta mittlogotypen i en inbyggd stil mot en SVG som du laddar upp
+
+Ett annat tillägg kan lägga till stilar med filtret `qrs_extra_styles`. De stilarna är låsta, precis som de inbyggda. En stil ignoreras om modulerna, ögonen eller den angivna logotypfärgen ligger under 7:1. Det här offentliga tillägget innehåller inga märken för en viss sajt.
+
+### Kontrastregel
+
+Modulfärg, ögonfärg och varje färg i en mittlogotyp måste var för sig ha minst **7:1** mot bakgrunden (WCAG AAA). Sidan visar förhållandena. Det gäller också logotypen när stilen namnger en. Att spara en stil under 7:1 nekas i admin och i API:t. Sökarögonen förblir fyrkantiga så att skannrar fortfarande kan hitta dem. Prickar och rundade hörn gäller bara datamodulerna.
+
+En mittlogotyp är valfri. Tillägget tar bort skript och externa referenser från uppladdad SVG. Sedan kontrollerar det varje logotypfärg mot bakgrunden. Det hämtar ingen logotyp från nätet. Tillägget hämtar inget från nätet när koden ritas. När en logotyp finns använder koden felkorrigering H och rensar mitten.
+
+Prover från testsviten:
+
+![Enkel](docs/samples/plain.png)
+![Marin](docs/samples/navy.png)
+![Vinröd](docs/samples/wine.png)
+![Ljusblå](docs/samples/light-blue.png)
+![Rosé](docs/samples/rose.png)
+
+### Inbyggda stilar
+
+De andra inbyggda stilarna är bara färg, utan logotyp.
+
+| Id | Etikett | Moduler | Bakgrund | Kontrast |
+| --- | --- | --- | --- | --- |
+| `plain` | Enkel | `#000000` | `#ffffff` | 21:1 |
+| `navy` | Marin | `#0a2342` | `#ffffff` | 15.77:1 |
+| `wine` | Vinröd | `#76232f` | `#ffffff` | 10.24:1 |
+| `light-blue` | Ljusblå | `#1b365d` | `#e1ebf7` | 10.06:1 |
+| `rose` | Rosé | `#76232f` | `#fddde5` | 8.12:1 |
+
+Ingen av de här har en logotyp. Ladda upp en om du vill ha ett märke i mitten. Den måste klara samma kontroll på 7:1.
+
+### Med AI Connector
+
+När båda tilläggen är aktiva tar `create_qr_code` emot `style` (`plain`, `navy`, `wine`, `light-blue`, `rose` eller ett eget id). Om `style` saknas används länkens sparade stil, och sedan standardstilen. MCP-servern har också `list_qr_styles`, `get_qr_style`, `create_qr_style`, `update_qr_style`, `delete_qr_style`, `set_default_qr_style` och `set_link_qr_style`. Att skapa eller uppdatera en stil under 7:1 ger ett fel. Det gäller också en logotypfärg under 7:1.
+
+### Gränser
+
+- PNG behöver GD. SVG gör det inte. En uppladdad SVG-logotyp ritas i SVG-filen. PNG-filen behåller då en tom mitt. Den går fortfarande att skanna, om inte stilen också har en PNG-mask.
+- Logotyper är uppladdningar, eller märken från ett separat stilpaket. Tillägget anropar aldrig en fjärr-URL.
+- Inbyggda färger kan inte redigeras. Du kan byta en inbyggd logotyp. Egna stilar kan redigeras och tas bort.
+- Adminsidan går att använda med tangentbord. Den har etiketter. Textkontrasten är satt till 7:1. Den behöver inte JavaScript, utom för att flytta fokus till felsammanfattningen.
+
+Kräver YOURLS 1.10.5 eller nyare och PHP 8.1 eller nyare. För att uppgradera, ersätt den här mappen. Inställningarna ligger kvar i databasen. Inaktivering tar inte bort dem.
+
+### Uppgradering och avinstallation
+
+Ersätt den här katalogen, eller hämta senaste commit, för att uppgradera. När tillägget behöver ett bibliotek ingår `vendor/` redan. Inställningarna ligger kvar i YOURLS-databasen. Att inaktivera eller ta bort tillägget tar inte bort de inställningarna. Om lösenordsinloggning har stängts av, lägg `define('YOURLS_PASSKEY_PASSWORD_LOGIN', true);` i `user/config.php` innan du tar bort [Passkeys](https://github.com/joakimus74/yourls-passkeys). Du kan i stället inaktivera det tillägget. Då kommer lösenordsformuläret tillbaka.
+
+### Säkerhet
+
+Uppladdade SVG-logotyper skalas ner till rit-element. Skript, händelsehanterare och fjärrreferenser tas bort. En stil nekas om någon modul-, ögon- eller logotypfärg ligger under 7:1 mot sin bakgrund. Tillägget hämtar ingen logotyp från nätet.
+
+Rapportera en sårbarhet privat till den som sköter installationen. Öppna inte en offentlig issue som innehåller ett fungerande angrepp, en token som fortfarande gäller, eller en återställningskod. Se [SECURITY.md](SECURITY.md).
+
+### Tillgänglighet
+
+Sidor som det här tillägget ritar siktar på WCAG 2.2 AAA för kontrast, målstorlek och tangentbord, och minst AA i övrigt. Text, knappar och länkar som det färgar har minst 7:1. Fokus är en kontur på 3px. Knappar för åtgärder är minst 44px på den korta sidan. Fel visas som alerts. Det här är inte ett intyg för YOURLS-adminsidor som tillägget inte har ändrat.
+
+### Andra tillägg
+
+- [AI Connector](https://github.com/joakimus74/yourls-ai-connector)
+- [Affiliate Switch](https://github.com/joakimus74/yourls-affiliate-switch)
+- [Front Page & Themes](https://github.com/joakimus74/yourls-front-themes)
+- [Passkeys](https://github.com/joakimus74/yourls-passkeys)
+- [External sign-in](https://github.com/joakimus74/yourls-oidc-login)
+- [Link check](https://github.com/joakimus74/yourls-link-checker)
+- [Hide Version](https://github.com/joakimus74/yourls-hide-version)
+
+### Så användes AI
+
+Det här tillägget byggdes med mycket hjälp av AI, med Cursors molnagenter mellan november och december 2026. Exakt vilken modellversion som användes för varje ändring sparades inte. Jag (Joakim Uppsäll-Sjögren) bestämde vad det skulle göra, skrev kraven, bland annat målen för tillgänglighet, och testade det på min egen YOURLS-installation som är i drift. Det mesta av koden, testerna och dokumentationen skrevs av AI-agenterna. Därför står commitarna på `Cursor Agent`. Varje ändring kontrollerades mot de automatiska testerna innan den publicerades.
+
+Om du hittar ett fel eller ett säkerhetsproblem, öppna gärna en issue.
