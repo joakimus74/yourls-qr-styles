@@ -102,3 +102,9 @@ QR Styles är ett fristående YOURLS-tillägg för QR-koder med namngivna utseen
 - Rosé (`rose`): `#76232f` på `#fddde5` (8.12:1)
 
 Modulfärg, ögonfärg och varje färg i en logotyp måste ha minst 7:1 mot bakgrunden. Det gäller både i admin och i API:t. En logotyp använder felkorrigering H. Tillägget hämtar inget från nätet när koden ritas. Ett annat tillägg kan lägga till stilar via filtret `qrs_extra_styles`.
+
+## How AI was used
+
+This plugin was built with heavy AI assistance, using Cursor cloud agents between November and December 2026. The exact model version for each change was not recorded. I (Joakim Uppsäll-Sjögren) decided what it should do, wrote the requirements, including the accessibility goals, and tested it on my own live YOURLS install. Most of the code, tests and documentation were written by the AI agents, which is why the commits are by `Cursor Agent`. Every change was checked against the automated tests before it was published.
+
+If you find a bug or a security issue, please open an issue.
